@@ -20,6 +20,7 @@ class PomodoroTimer {
         // Éléments DOM
         this.timeDisplay = document.getElementById('time');
         this.phaseIndicator = document.getElementById('phase-indicator');
+        this.headerIcon = document.getElementById('header-icon');
         this.startBtn = document.getElementById('start-btn');
         this.pauseBtn = document.getElementById('pause-btn');
         this.resetBtn = document.getElementById('reset-btn');
@@ -38,6 +39,7 @@ class PomodoroTimer {
         this.initializeEventListeners();
         this.updateDisplay();
         this.updateModeButtons();
+        this.updateHeaderIcon();
     }
     
     loadDurations() {
@@ -267,8 +269,23 @@ class PomodoroTimer {
         };
         this.phaseIndicator.textContent = phaseTexts[this.currentMode];
         
+        // Mettre à jour l'icône du header
+        this.updateHeaderIcon();
+        
         // Mettre à jour les couleurs selon le mode
         this.updateTimerColors();
+    }
+    
+    updateHeaderIcon() {
+        const iconMap = {
+            'work': '⚡',
+            'short-break': '⏸',
+            'long-break': '☕'
+        };
+        
+        if (this.headerIcon) {
+            this.headerIcon.textContent = iconMap[this.currentMode];
+        }
     }
     
     updateTimerColors() {
