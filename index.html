@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZenTimer - Chronomètre Pomodoro Professionnel</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <meta name="description" content="Chronomètre Pomodoro professionnel pour optimiser votre productivité">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ZenTimer</h1>
+            <p class="subtitle">Optimisez votre productivité, une session à la fois</p>
+        </header>
+
+        <main>
+            <div class="timer-container">
+                <div class="timer-display">
+                    <div class="time" id="time">25:00</div>
+                    <div class="phase-indicator" id="phase-indicator">Travail</div>
+                </div>
+                <div class="timer-controls">
+                    <button class="btn btn-primary" id="start-btn">
+                        <span class="btn-icon">▶</span>
+                        Démarrer
+                    </button>
+                    <button class="btn btn-secondary" id="pause-btn" disabled>
+                        <span class="btn-icon">⏸</span>
+                        Pause
+                    </button>
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <span class="btn-icon">↺</span>
+                        Réinitialiser
+                    </button>
+                </div>
+
+                <div class="timer-modes">
+                    <button class="mode-btn active" data-time="25" data-mode="work">
+                        <span class="mode-icon">💼</span>
+                        Travail
+                    </button>
+                    <button class="mode-btn" data-time="5" data-mode="short-break">
+                        <span class="mode-icon">☕</span>
+                        Pause courte
+                    </button>
+                    <button class="mode-btn" data-time="15" data-mode="long-break">
+                        <span class="mode-icon">🌴</span>
+                        Pause longue
+                    </button>
+                </div>
+
+                <!-- Section de personnalisation -->
+                <div class="customization-section">
+                    <button class="btn btn-outline" id="customize-btn">
+                        <span class="customize-icon">⚙️</span>
+                        Personnaliser
+                    </button>
+                    
+                    <div class="customization-panel" id="customization-panel">
+                        <h3>Personnaliser les durées</h3>
+                        <div class="customization-form">
+                            <div class="form-group">
+                                <label for="work-duration">Durée de travail (minutes)</label>
+                                <input type="number" id="work-duration" min="1" max="120" value="25" placeholder="25">
+                            </div>
+                            <div class="form-group">
+                                <label for="short-break-duration">Durée pause courte (minutes)</label>
+                                <input type="number" id="short-break-duration" min="1" max="60" value="5" placeholder="5">
+                            </div>
+                            <div class="form-group">
+                                <label for="long-break-duration">Durée pause longue (minutes)</label>
+                                <input type="number" id="long-break-duration" min="1" max="120" value="15" placeholder="15">
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" id="save-durations">
+                                    <span class="btn-icon">💾</span>
+                                    Sauvegarder
+                                </button>
+                                <button class="btn btn-secondary" id="reset-durations">
+                                    <span class="btn-icon">↺</span>
+                                    Réinitialiser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats">
+                <div class="stat-item">
+                    <span class="stat-label">Sessions complétées</span>
+                    <span class="stat-value" id="sessions-completed">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">Temps total</span>
+                    <span class="stat-value" id="total-time">0h 0m</span>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Concentrez-vous sur l'essentiel, une session à la fois.</p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html> 
