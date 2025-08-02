@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZenTimer - Chronomètre Pomodoro Professionnel</title>
+    <title>ZenTimer</title>
     <link rel="stylesheet" href="styles.css">
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <meta name="description" content="Chronomètre Pomodoro professionnel pour optimiser votre productivité">
@@ -23,6 +23,10 @@
         <main>
             <div class="timer-container">
                 <div class="timer-display">
+                    <div class="session-goal" id="session-goal" style="display: none;">
+                        <span class="goal-icon">🎯</span>
+                        <span class="goal-text" id="goal-text"></span>
+                    </div>
                     <div class="time" id="time">25:00</div>
                     <div class="phase-indicator" id="phase-indicator">Travail</div>
                 </div>
@@ -38,6 +42,10 @@
                     <button class="btn btn-secondary" id="reset-btn">
                         <span class="btn-icon">↺</span>
                         Réinitialiser
+                    </button>
+                    <button class="btn btn-outline" id="add-time-btn">
+                        <span class="btn-icon">+</span>
+                        5 min
                     </button>
                 </div>
 
@@ -108,6 +116,26 @@
         <footer>
             <p>Concentrez-vous sur l'essentiel, une session à la fois.</p>
         </footer>
+    </div>
+
+    <!-- Modal pour l'objectif de session -->
+    <div class="modal" id="goal-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>🎯 Définir l'objectif de votre session</h3>
+                <button class="modal-close" id="modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>Quel est votre objectif pour cette session de travail ?</p>
+                <div class="form-group">
+                    <input type="text" id="goal-input" placeholder="Ex: Terminer le rapport de projet" maxlength="100">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="skip-goal">Passer</button>
+                <button class="btn btn-primary" id="save-goal">Démarrer la session</button>
+            </div>
+        </div>
     </div>
 
     <script src="script.js"></script>

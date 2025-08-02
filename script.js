@@ -24,8 +24,22 @@ class PomodoroTimer {
         this.startBtn = document.getElementById('start-btn');
         this.pauseBtn = document.getElementById('pause-btn');
         this.resetBtn = document.getElementById('reset-btn');
+        this.addTimeBtn = document.getElementById('add-time-btn');
         this.sessionsCompletedDisplay = document.getElementById('sessions-completed');
         this.totalTimeDisplay = document.getElementById('total-time');
+        
+        // Éléments de la modal d'objectif
+        this.goalModal = document.getElementById('goal-modal');
+        this.goalInput = document.getElementById('goal-input');
+        this.saveGoalBtn = document.getElementById('save-goal');
+        this.skipGoalBtn = document.getElementById('skip-goal');
+        this.modalCloseBtn = document.getElementById('modal-close');
+        this.sessionGoal = document.getElementById('session-goal');
+        this.goalText = document.getElementById('goal-text');
+        
+        // Variable pour stocker l'objectif actuel
+        this.currentGoal = '';
+        this.hasAskedForGoal = false;
         
         // Éléments de personnalisation
         this.customizeBtn = document.getElementById('customize-btn');
@@ -58,6 +72,24 @@ class PomodoroTimer {
         this.startBtn.addEventListener('click', () => this.start());
         this.pauseBtn.addEventListener('click', () => this.pause());
         this.resetBtn.addEventListener('click', () => this.reset());
+        this.addTimeBtn.addEventListener('click', () => this.addTime());
+        
+        // Événements de la modal d'objectif
+        this.saveGoalBtn.addEventListener('click', () => this.saveGoal());
+        this.skipGoalBtn.addEventListener('click', () => this.skipGoal());
+        this.modalCloseBtn.addEventListener('click', () => this.closeGoalModal());
+        this.goalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                this.saveGoal();
+            }
+        });
+        
+        // Fermer la modal en cliquant à l'extérieur
+        this.goalModal.addEventListener('click', (e) => {
+            if (e.target === this.goalModal) {
+                this.closeGoalModal();
+            }
+        });
         
         // Boutons de mode
         document.querySelectorAll('.mode-btn').forEach(btn => {
@@ -195,22 +227,32 @@ class PomodoroTimer {
     
     start() {
         if (!this.isRunning) {
-            this.isRunning = true;
-            this.startBtn.disabled = true;
-            this.pauseBtn.disabled = false;
+            // Si c'est le mode travail et qu'on n'a pas encore demandé l'objectif
+            if (this.currentMode === 'work' && !this.hasAskedForGoal) {
+                this.showGoalModal();
+                return;
+            }
             
-            // Ajouter la classe pour l'animation
-            document.querySelector('.timer-display').classList.add('timer-running');
-            
-            this.interval = setInterval(() => {
-                this.timeLeft--;
-                this.updateDisplay();
-                
-                if (this.timeLeft <= 0) {
-                    this.completeSession();
-                }
-            }, 1000);
+            this.startTimer();
         }
+    }
+    
+    startTimer() {
+        this.isRunning = true;
+        this.startBtn.disabled = true;
+        this.pauseBtn.disabled = false;
+        
+        // Ajouter la classe pour l'animation
+        document.querySelector('.timer-display').classList.add('timer-running');
+        
+        this.interval = setInterval(() => {
+            this.timeLeft--;
+            this.updateDisplay();
+            
+            if (this.timeLeft <= 0) {
+                this.completeSession();
+            }
+        }, 1000);
     }
     
     pause() {
@@ -230,7 +272,63 @@ class PomodoroTimer {
     reset() {
         this.pause();
         this.timeLeft = this.getCurrentModeTime() * 60;
+        this.hasAskedForGoal = false;
         this.updateDisplay();
+    }
+    
+    addTime() {
+        // Ajouter 5 minutes (300 secondes)
+        this.timeLeft += 300;
+        
+        // Mettre à jour l'affichage
+        this.updateDisplay();
+        
+        // Feedback visuel
+        this.showAddTimeFeedback();
+    }
+    
+    showAddTimeFeedback() {
+        const originalText = this.addTimeBtn.textContent;
+        this.addTimeBtn.textContent = '5 min ajoutées !';
+        this.addTimeBtn.style.background = '#28a745';
+        this.addTimeBtn.style.color = 'white';
+        
+        setTimeout(() => {
+            this.addTimeBtn.innerHTML = '<span class="btn-icon">+</span>5 min';
+            this.addTimeBtn.style.background = '';
+            this.addTimeBtn.style.color = '';
+        }, 1500);
+    }
+    
+    showGoalModal() {
+        this.goalModal.classList.add('show');
+        this.goalInput.focus();
+        this.goalInput.value = '';
+    }
+    
+    closeGoalModal() {
+        this.goalModal.classList.remove('show');
+        this.goalInput.value = '';
+    }
+    
+    saveGoal() {
+        const goal = this.goalInput.value.trim();
+        if (goal) {
+            this.currentGoal = goal;
+            this.goalText.textContent = goal;
+            this.sessionGoal.style.display = 'flex';
+        }
+        this.hasAskedForGoal = true;
+        this.closeGoalModal();
+        this.startTimer();
+    }
+    
+    skipGoal() {
+        this.currentGoal = '';
+        this.sessionGoal.style.display = 'none';
+        this.hasAskedForGoal = true;
+        this.closeGoalModal();
+        this.startTimer();
     }
     
     switchMode(button) {
@@ -243,6 +341,13 @@ class PomodoroTimer {
         // Mettre à jour le mode et le temps
         this.currentMode = button.dataset.mode;
         this.timeLeft = parseInt(button.dataset.time) * 60;
+        
+        // Masquer l'objectif si on n'est plus en mode travail
+        if (this.currentMode !== 'work') {
+            this.sessionGoal.style.display = 'none';
+            this.currentGoal = '';
+            this.hasAskedForGoal = false;
+        }
         
         // Mettre à jour l'indicateur de phase
         this.updatePhaseIndicator();
@@ -301,7 +406,21 @@ class PomodoroTimer {
     updateDisplay() {
         const minutes = Math.floor(this.timeLeft / 60);
         const seconds = this.timeLeft % 60;
-        this.timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        const timeString = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        this.timeDisplay.textContent = timeString;
+        
+        // Mettre à jour le titre de l'onglet
+        this.updateTabTitle(timeString);
+    }
+    
+    updateTabTitle(timeString) {
+        const originalTitle = 'ZenTimer';
+        
+        if (this.isRunning) {
+            document.title = `(${timeString}) ${originalTitle}`;
+        } else {
+            document.title = originalTitle;
+        }
     }
     
     completeSession() {
